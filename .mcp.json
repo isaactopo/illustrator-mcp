@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "illustrator": {
+      "command": "node",
+      "args": [
+        "src/cli.js"
+      ]
+    }
+  }
+}

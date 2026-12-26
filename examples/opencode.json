@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "illustrator": {
+        "type": "local",
+        "command": [
+          "/absolute/path/to/node",
+          "/absolute/path/to/Illustrator/src/cli.js"
+        ],
+        "environment": {
+          "ILLUSTRATOR_APP": "/Applications/Adobe Illustrator 2027/Adobe Illustrator.app"
+        },
+        "timeout": {
+          "execution": 180000
+        }
+      }
+    }
+  }
+}

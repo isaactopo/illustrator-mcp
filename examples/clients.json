@@ -1,0 +1,35 @@
+{
+  "claudeDesktop": {
+    "mcpServers": {
+      "illustrator": {
+        "command": "/absolute/path/to/node",
+        "args": [
+          "/absolute/path/to/Illustrator/src/cli.js"
+        ],
+        "env": {
+          "ILLUSTRATOR_APP": "/Applications/Adobe Illustrator 2027/Adobe Illustrator.app"
+        }
+      }
+    }
+  },
+  "opencode": {
+    "$schema": "https://opencode.ai/config.json",
+    "mcp": {
+      "servers": {
+        "illustrator": {
+          "type": "local",
+          "command": [
+            "/absolute/path/to/node",
+            "/absolute/path/to/Illustrator/src/cli.js"
+          ],
+          "environment": {
+            "ILLUSTRATOR_APP": "/Applications/Adobe Illustrator 2027/Adobe Illustrator.app"
+          },
+          "timeout": {
+            "execution": 180000
+          }
+        }
+      }
+    }
+  }
+}

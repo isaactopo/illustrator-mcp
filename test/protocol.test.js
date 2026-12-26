@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createServer } from '../src/server.js';
+
+test('official MCP client discovers tools, resources and prompts, calls tools and validates inputs', async t => {
+  const calls = [];
+  const server = createServer({ run: async (...args) => { calls.push(args); return { version: 'test' }; } });
+  const client = new Client({ name: 'test-client', version: '1' });
+  const [left, right] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(left), client.connect(right)]);
+  t.after(async () => { await client.close(); await server.close(); });
+  const { tools } = await client.listTools();
+  assert.equal(tools.length, 43);
+  assert.equal(tools.find(tool => tool.name === 'illustrator_execute_script').annotations.destructiveHint, true);
+  assert.equal(tools.find(tool => tool.name === 'illustrator_inspect').annotations.readOnlyHint, false);
+  assert.ok((await client.readResource({ uri: 'illustrator://guide' })).contents[0].text.includes('ExtendScript'));
+  assert.equal((await client.listPrompts()).prompts.length, 1);
+  const result = await client.callTool({ name: 'illustrator_status', arguments: {} });
+  assert.deepEqual(result.structuredContent, { result: { version: 'test' } });
+  await client.callTool({ name: 'illustrator_call', arguments: { target: 'app', method: 'undo', arguments: [] } });
+  assert.equal(calls.at(-1)[1].method, 'undo');
+  const invalid = await client.callTool({ name: 'illustrator_call', arguments: { method: 'x();alert(1)' } });
+  assert.equal(invalid.isError, true);
+  assert.equal(calls.length, 2);
+  const draw = items => client.callTool({ name: 'illustrator_create_items', arguments: { items } });
+  await draw([{ type: 'group', children: [{ type: 'path', d: 'M0 0H5', stroke: '#000' }, { type: 'text', content: 'ñ' }] }]);
+  const [group] = calls.at(-1)[1].items;
+  assert.deepEqual(group.children[0].subpaths, [{ closed: false, points: [{ x: 0, y: 0 }, { x: 5, y: 0 }] }]);
+  assert.equal(group.children[1].x, 0);
+  const wrong = await draw([{ type: 'rectangle', x: 0, y: 0, width: 5, height: 5, colour: 'red' }]);
+  assert.ok(wrong.isError && /colour/.test(wrong.content[0].text));
+  assert.equal((await draw([{ type: 'path' }])).isError, true);
+  const merge = await client.callTool({ name: 'illustrator_data_merge', arguments: { template: '/a.ai', folder: '/b', naming: '{n}', rows: [{ n: 'x' }, { n: 'X' }] } });
+  assert.ok(merge.isError && /same file name/.test(merge.content[0].text));
+  assert.equal(calls.length, 3);
+});

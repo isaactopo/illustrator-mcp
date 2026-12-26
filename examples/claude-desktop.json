@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "illustrator": {
+      "command": "/absolute/path/to/node",
+      "args": [
+        "/absolute/path/to/Illustrator/src/cli.js"
+      ],
+      "env": {
+        "ILLUSTRATOR_APP": "/Applications/Adobe Illustrator 2027/Adobe Illustrator.app"
+      }
+    }
+  }
+}
