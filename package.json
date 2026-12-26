@@ -4,6 +4,7 @@
   "description": "Adobe Illustrator desktop automation over MCP for ChatGPT, Claude and OpenCode",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "bin": {
     "illustrator-mcp": "src/cli.js"
   },
